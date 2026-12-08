@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="pl" data-platform="web">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#522F1C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Termify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+
+
+<link rel="stylesheet" href="termify.css">
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<!-- SPLASH -->
+<div id="s-splash" style="position:fixed;inset:0;background:linear-gradient(135deg,#1A0F1E,#2D1535,#522F1C);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:16px">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 50" style="height:48px">
+    <text x="0" y="36" font-family="-apple-system,Inter,sans-serif" font-size="34" font-weight="700" letter-spacing="-1"><tspan fill="white">T</tspan><tspan fill="rgba(255,255,255,.85)">ermify</tspan></text>
+    <rect x="0" y="42" width="165" height="3" rx="1.5" fill="rgba(255,255,255,.6)"/>
+  </svg>
+  <div style="display:flex;gap:6px">
+    <div style="width:8px;height:8px;border-radius:50%;background:white;opacity:.4;animation:splashDot 1.2s ease-in-out infinite"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:white;opacity:.4;animation:splashDot 1.2s ease-in-out .2s infinite"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:white;opacity:.4;animation:splashDot 1.2s ease-in-out .4s infinite"></div>
+  </div>
+</div>
+
+
+<div id="s-login" class="screen" style="display:none">
+
+
+  <!-- Lewa strona — branding -->
+  <div class="login-left">
+    <div style="margin-bottom:40px">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 50" style="height:40px;display:block">
+        <text x="0" y="36" font-family="-apple-system,Inter,sans-serif" font-size="34" font-weight="700" letter-spacing="-1"><tspan fill="white">T</tspan><tspan fill="rgba(255,255,255,.85)">ermify</tspan></text>
+        <rect x="0" y="42" width="165" height="3" rx="1.5" fill="rgba(255,255,255,.6)"/>
+      </svg>
+    </div>
+    <h1 style="font-size:32px;font-weight:800;line-height:1.2;letter-spacing:-1px;margin-bottom:16px;color:white">Zarządzaj salonem<br>bez chaosu</h1>
+    <p style="font-size:15px;color:rgba(255,255,255,.7);line-height:1.6;margin-bottom:36px">Rezerwacje, klienci, SMS-y i AI w jednym miejscu. Zero prowizji od rezerwacji.</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.8);font-size:13px"><span style="font-size:18px">📅</span> Rezerwacje online 24/7</div>
+      <div style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.8);font-size:13px"><span style="font-size:18px">📱</span> Automatyczne SMS-y do klientów</div>
+      <div style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.8);font-size:13px"><span style="font-size:18px">🤖</span> AI umawiający wizyty za Ciebie</div>
+      <div style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.8);font-size:13px"><span style="font-size:18px">🚫</span> Zero prowizji od rezerwacji</div>
+    </div>
+  </div>
+
+  <!-- Prawa strona — formularz -->
+  <div class="login-right">
+    <div class="login-card">
+
+      <a class="web-app-brand" href="index.html" aria-label="Termify — strona główna">Termify</a>
+      <header class="auth-hero">
+        <div class="auth-role-copy" aria-live="polite">
+          <h1 id="auth-role-title">Twój salon.<br>W dobrych rękach.</h1>
+          <p id="auth-role-description">Wizyty, klienci i plan dnia w jednym miejscu.</p>
+        </div>
+      </header>
+      <div class="auth-form">
+      <div class="auth-form-heading"><h2 data-t="loginBtn">Zaloguj się</h2></div>
+      <div class="login-tabs">
+        <button type="button" class="login-tab active" aria-pressed="true" onclick="setLoginTab('owner', this)" data-t="loginOwner">Właściciel salonu</button>
+        <button type="button" class="login-tab" aria-pressed="false" onclick="setLoginTab('client', this)" data-t="loginClient">Klient</button>
+      </div>
+      <div class="field">
+        <label for="login-email" data-t="loginEmail">Email</label>
+        <input type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required id="login-email" placeholder="twoj@email.pl">
+      </div>
+      <div class="field">
+        <div class="auth-password-label"><label for="login-pass" data-t="loginPass">Hasło</label><button type="button" onclick="requestPasswordReset()" data-t="remindPass">Nie pamiętasz?</button></div>
+        <input type="password" autocomplete="current-password" required id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="btn-full" onclick="doLogin()" data-t="loginBtn">Zaloguj się</button>
+      <div class="login-hint">
+        <span data-t="noAccount">Nie masz konta?</span> <a onclick="loginTab==='owner'?goToRegister():showScreen('s-register-client')" id="register-link">Zarejestruj salon</a>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REGISTER ═══ -->
+<!-- ═══ REJESTRACJA SALONU ═══ -->
+<div id="s-register" class="screen">
+  <div class="salon-registration">
+    <button type="button" class="reg-back" onclick="showScreen('s-login')">← Logowanie</button>
+    <header class="registration-heading">
+      <span class="registration-trial">14 dni za darmo</span>
+      <h1>Twój salon.<br>Nowe możliwości.</h1>
+      <p>Załóż konto i uporządkuj rezerwacje w jednym miejscu.</p>
+    </header>
+    <section class="registration-section" aria-labelledby="registration-salon-title">
+      <div class="registration-section-heading"><span aria-hidden="true">01</span><h2 id="registration-salon-title">Twój salon</h2></div>
+      <p class="registration-caption" id="industry-caption">Wybierz branżę. Usługi dodasz później.</p>
+      <div class="industry-grid" id="industry-grid" role="group" aria-labelledby="industry-caption">
+          <button type="button" class="industry-card selected" aria-pressed="true" onclick="selectIndustry(this,'beauty')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></svg><span>Beauty</span></button>
+          <button type="button" class="industry-card" aria-pressed="false" onclick="selectIndustry(this,'barber')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg><span>Barber</span></button>
+          <button type="button" class="industry-card" aria-pressed="false" onclick="selectIndustry(this,'hair')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M5 5h14M5 8h14M5 11h14M5 14h14M5 17h14"/></svg><span>Fryzjer</span></button>
+          <button type="button" class="industry-card" aria-pressed="false" onclick="selectIndustry(this,'spa')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C3 18 2 10 5 7c5 0 7 6 7 14ZM12 21c9-3 10-11 7-14-5 0-7 6-7 14ZM12 13c-3-4-3-7 0-11 3 4 3 7 0 11Z"/></svg><span>SPA</span></button>
+          <button type="button" class="industry-card" aria-pressed="false" onclick="selectIndustry(this,'cosmet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10V4h6v6M7 10h10v11H7ZM10 4V2h4v2"/></svg><span>Kosmetyka</span></button>
+          <button type="button" class="industry-card" aria-pressed="false" onclick="selectIndustry(this,'other')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8M12 8v8"/></svg><span>Inna</span></button>
+      </div>
+      <div id="industry-other-wrap" style="display:none">
+        <div class="field"><label for="industry-other-text">Twoja branża</label><input type="text" id="industry-other-text" placeholder="np. Studio tatuażu"></div>
+      </div>
+      <div class="field"><label for="reg-salon">Nazwa salonu</label><input type="text" autocomplete="organization" placeholder="np. Studio Piękna" id="reg-salon"></div>
+    </section>
+    <section class="registration-section" aria-labelledby="registration-owner-title">
+      <div class="registration-section-heading"><span aria-hidden="true">02</span><h2 id="registration-owner-title">Dane właściciela</h2></div>
+      <div class="field-row">
+        <div class="field"><label for="reg-fn">Imię</label><input type="text" autocomplete="given-name" placeholder="Anna" id="reg-fn"></div>
+        <div class="field"><label for="reg-ln">Nazwisko</label><input type="text" autocomplete="family-name" placeholder="Kowalska" id="reg-ln"></div>
+      </div>
+      <div class="field"><label for="reg-email">Email</label><input type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="twoj@email.pl" id="reg-email"></div>
+      <div class="field"><label for="reg-phone">Telefon</label><input type="tel" autocomplete="tel" placeholder="+48 600 000 000" id="reg-phone"></div>
+      <div class="field"><label for="reg-pass">Hasło</label><input type="password" autocomplete="new-password" aria-describedby="registration-password-help" placeholder="Utwórz hasło" id="reg-pass"><small id="registration-password-help">Co najmniej 6 znaków.</small></div>
+    </section>
+    <div class="registration-footer">
+      <button class="btn-full" onclick="doRegister()">Załóż konto — 14 dni za darmo</button>
+      <p>Rejestrując się, akceptujesz <a href="regulamin.html">Regulamin</a> i <a href="prywatnosc.html">Politykę prywatności</a>.</p>
+      <button type="button" class="registration-login" onclick="showScreen('s-login')">Masz już konto? Zaloguj się</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REJESTRACJA KLIENTA ═══ -->
+<div id="s-register-client" class="screen">
+  <div class="login-left">
+    <div style="margin-bottom:32px">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 50" style="height:36px;display:block">
+        <text x="0" y="36" font-family="-apple-system,Inter,sans-serif" font-size="34" font-weight="700" letter-spacing="-1"><tspan fill="white">T</tspan><tspan fill="rgba(255,255,255,.85)">ermify</tspan></text>
+        <rect x="0" y="42" width="165" height="3" rx="1.5" fill="rgba(255,255,255,.6)"/>
+      </svg>
+    </div>
+    <h2 style="font-size:26px;font-weight:800;color:white;margin-bottom:12px">Rezerwuj wizyty<br>w najlepszych salonach</h2>
+    <p style="font-size:14px;color:rgba(255,255,255,.7);line-height:1.6">Jeden profil — wszystkie salony w Twojej okolicy. Rezerwuj, zarządzaj wizytami i zbieraj punkty lojalnościowe.</p>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <button class="reg-back" onclick="showScreen('s-login')" style="margin-bottom:16px">← Powrót</button>
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Załóż konto klienta</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:24px">Bezpłatne — rezerwuj w dowolnym salonie</div>
+      <div class="field-row">
+        <div class="field"><label for="reg-client-fn">Imię</label><input type="text" placeholder="Anna" id="reg-client-fn"></div>
+        <div class="field"><label for="reg-client-ln">Nazwisko</label><input type="text" placeholder="Kowalska" id="reg-client-ln"></div>
+      </div>
+      <div class="field"><label for="reg-client-email">Email</label><input type="email" placeholder="twoj@email.pl" id="reg-client-email"></div>
+      <div class="field"><label for="reg-client-phone">Telefon</label><input type="tel" placeholder="+48 600 000 000" id="reg-client-phone"></div>
+      <div class="field"><label for="reg-client-pass">Hasło</label><input type="password" placeholder="min. 6 znaków" id="reg-client-pass"></div>
+      <button class="btn-full" onclick="doRegisterClient()">Zarejestruj się — to nic nie kosztuje</button>
+      <div class="login-hint" style="margin-top:12px">
+        Masz już konto? <a onclick="showScreen('s-login')">Zaloguj się</a>
+      </div>
+      <div class="login-hint" style="margin-top:8px;font-size:11px">
+        Rejestrując się akceptujesz <a href="regulamin.html">Regulamin</a> i <a href="prywatnosc.html">Politykę prywatności</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ OWNER APP ═══ -->
+<!-- ═══ ONBOARDING ═══ -->
+<div id="s-onboarding" class="screen" style="background:var(--cream);overflow-y:auto">
+  <div style="max-width:600px;margin:0 auto;padding:40px 24px 80px">
+
+    <!-- Progress bar -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:40px">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 50" style="height:28px;display:block;flex-shrink:0">
+        <text x="0" y="36" font-family="-apple-system,Inter,sans-serif" font-size="34" font-weight="700" letter-spacing="-1"><tspan fill="#522F1C">T</tspan><tspan fill="#1a1a1a">ermify</tspan></text>
+        <rect x="0" y="42" width="165" height="3" rx="1.5" fill="#522F1C"/>
+      </svg>
+      <div style="flex:1;margin-left:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--t2)" id="ob-step-label">Krok 1 z 4</span>
+          <span style="font-size:12px;font-weight:600;color:var(--rose)" id="ob-step-pct">25%</span>
+        </div>
+        <div style="height:6px;background:#F0E4EA;border-radius:3px;overflow:hidden">
+          <div id="ob-progress" style="height:100%;background:var(--grad);border-radius:3px;transition:width .4s;width:25%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kroki -->
+    <div id="ob-step-1">
+      <div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px">Dane Twojego salonu 💅</div>
+      <div style="font-size:15px;color:var(--t2);margin-bottom:28px">Te informacje zobaczą klientki przy rezerwacji</div>
+      <div class="field"><label for="ob-salon-name">Nazwa salonu *</label><input type="text" id="ob-salon-name" placeholder="np. Studio Piękna"></div>
+      <div class="field"><label for="ob-salon-addr">Adres</label><input type="text" id="ob-salon-addr" placeholder="ul. Marszałkowska 1, Warszawa"></div>
+      <div class="field-row">
+        <div class="field"><label for="ob-salon-phone">Telefon</label><input type="tel" id="ob-salon-phone" placeholder="+48 600 000 000"></div>
+        <div class="field"><label for="ob-salon-email">Email salonu</label><input type="email" id="ob-salon-email" placeholder="salon@email.pl"></div>
+      </div>
+      <div class="field"><label for="ob-salon-desc">Opis salonu (opcjonalnie)</label><textarea id="ob-salon-desc" placeholder="Zapraszamy do naszego salonu..." style="height:80px"></textarea></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px;margin-top:8px" onclick="obNext(2)">Dalej →</button>
+    </div>
+
+    <div id="ob-step-2" style="display:none">
+      <div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px">Twoje usługi 🛠️</div>
+      <div style="font-size:15px;color:var(--t2);margin-bottom:28px">Dodaj co najmniej jedną usługę — ceny możesz zmienić później</div>
+      <div id="ob-services-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px"></div>
+      <button class="btn btn-ghost btn-sm" onclick="obAddService()" style="width:100%;justify-content:center">+ Dodaj usługę</button>
+      <div style="margin-top:16px">
+        <div style="font-size:12px;font-weight:600;color:var(--t2);margin-bottom:10px">Szybki wybór:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px" id="ob-quick-svcs"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:24px">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="obNext(1)">← Wstecz</button>
+        <button class="btn btn-primary" style="flex:2;justify-content:center;padding:14px" onclick="obNext(3)">Dalej →</button>
+      </div>
+    </div>
+
+    <div id="ob-step-3" style="display:none">
+      <div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px">Godziny pracy 🕘</div>
+      <div style="font-size:15px;color:var(--t2);margin-bottom:28px">Klientki będą mogły rezerwować tylko w tych godzinach</div>
+      <div id="ob-hours-grid" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div style="display:flex;gap:10px;margin-top:24px">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="obNext(2)">← Wstecz</button>
+        <button class="btn btn-primary" style="flex:2;justify-content:center;padding:14px" onclick="obNext(4)">Dalej →</button>
+      </div>
+    </div>
+
+    <div id="ob-step-4" style="display:none">
+      <div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px">Gotowe! 🎉</div>
+      <div style="font-size:15px;color:var(--t2);margin-bottom:28px">Twój salon jest skonfigurowany. Udostępnij link klientkom!</div>
+      <div style="background:var(--grad);border-radius:16px;padding:28px;color:white;text-align:center;margin-bottom:24px">
+        <div style="font-size:13px;opacity:.8;margin-bottom:8px">Twój link do rezerwacji</div>
+        <div style="font-size:16px;font-weight:700;background:rgba(255,255,255,.2);padding:10px 16px;border-radius:10px;margin-bottom:12px" id="ob-salon-link">termify.com.pl/app.html</div>
+        <button onclick="obCopyLink()" style="background:white;color:var(--rose);border:none;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">Skopiuj link 📋</button>
+      </div>
+      <div style="background:var(--sand);border-radius:12px;padding:16px;margin-bottom:24px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px">Co dalej?</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:13px;color:var(--t2)">✅ Wklej link w bio Instagram</div>
+          <div style="font-size:13px;color:var(--t2)">✅ Dodaj pracowników w Ustawienia → Pracownicy</div>
+          <div style="font-size:13px;color:var(--t2)">✅ Ustaw tryb rezerwacji w Ustawienia → Salon</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px" onclick="obFinish()">Przejdź do panelu →</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="s-owner" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside class="owner-sidebar">
+    <div class="sidebar-logo" style="padding:16px 16px 12px">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 50" style="display:block;height:40px;width:auto"><text x="85" y="32" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="34" font-weight="700" letter-spacing="-1"><tspan fill="#522F1C">T</tspan><tspan fill="#1a1a1a">ermify</tspan></text><rect x="0" y="41" width="170" height="3" rx="1.5" fill="#522F1C"/></svg>
+    </div>
+    <div class="sidebar-salon" onclick="ownerNav('settings')">
+      <div class="sidebar-salon-av" id="sb-av"><span id="sb-av-txt">MK</span></div>
+      <div>
+        <div class="sidebar-salon-name" id="sidebar-salon-name">Twój salon</div>
+        <div class="sidebar-salon-status">Aktywna subskrypcja</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Panel</div>
+      <div class="nav-item active" onclick="ownerNav('dashboard', this)" data-panel="dashboard"><span class="nav-icon">🏠</span>Start</div>
+      <div class="nav-item" onclick="ownerNav('pending', this)" data-panel="pending"><span class="nav-icon">⏳</span>Rezerwacje<span class="nav-badge" id="pending-badge">2</span></div>
+      <div class="nav-item" onclick="ownerNav('calendar', this)" data-panel="calendar"><span class="nav-icon">📅</span>Kalendarz</div>
+      <div class="nav-item" onclick="ownerNav('chat', this)" data-panel="chat"><span class="nav-icon">💬</span>Wiadomosci<span class="nav-badge" id="chat-badge" style="display:none"></span></div>
+      <div class="nav-section">Klienci</div>
+      <div class="nav-item" onclick="ownerNav('employees', this)" data-panel="employees"><span class="nav-icon">👩</span>Pracownicy</div>
+      <div class="nav-item" onclick="ownerNav('clients', this)" data-panel="clients"><span class="nav-icon">👥</span>Klienci</div>
+      <div class="nav-item" onclick="ownerNav('loyalty', this)" data-panel="loyalty"><span class="nav-icon">⭐</span>Lojalnosc</div>
+      <div class="nav-item" onclick="ownerNav('sms', this)" data-panel="sms"><span class="nav-icon">📱</span>SMS</div>
+      <div class="nav-section">Finanse</div>
+      <div class="nav-item" onclick="ownerNav('revenue', this)" data-panel="revenue"><span class="nav-icon">💰</span>Przychody</div>
+      <div class="nav-section">Konto</div>
+      <div class="nav-item" onclick="ownerNav('settings', this)" data-panel="settings"><span class="nav-icon">⚙️</span>Ustawienia</div>
+      <div class="nav-item" onclick="doLogout()"><span class="nav-icon">🚪</span>Wyloguj</div>
+    </nav>
+    <div class="sidebar-footer">
+
+      <div class="link-box">
+        <div class="link-label">Link do rezerwacji</div>
+        <div class="link-url" id="salon-link">termify.com.pl/app.html</div>
+        <button class="link-copy" onclick="copySalonLink()">Skopiuj link</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MOBILE BOTTOM NAV (widoczny tylko na telefonie) -->
+  <nav class="owner-mobile-nav" id="owner-mobile-nav">
+    <button class="owner-mobile-nav-btn active" onclick="ownerNavMobile('dashboard',this)" data-mpanel="dashboard">
+      <div class="omn-icon">🏠</div>
+      <div class="omn-label">Start</div>
+    </button>
+    <button class="owner-mobile-nav-btn" onclick="ownerNavMobile('pending',this)" data-mpanel="pending">
+      <div class="omn-icon">⏳</div>
+      <div class="omn-label">Prośby</div>
+      <div class="omn-badge" id="mob-pending-badge" style="display:none">2</div>
+    </button>
+    <button class="owner-mobile-nav-btn" onclick="ownerNavMobile('calendar',this)" data-mpanel="calendar">
+      <div class="omn-icon">📅</div>
+      <div class="omn-label">Kalendarz</div>
+    </button>
+    <button class="owner-mobile-nav-btn" onclick="ownerNavMobile('chat',this)" data-mpanel="chat">
+      <div class="omn-icon">💬</div>
+      <div class="omn-label">Czat</div>
+      <div class="omn-badge" id="mob-chat-badge" style="display:none">3</div>
+    </button>
+    <button class="owner-mobile-nav-btn" onclick="ownerNavMobile('clients',this)" data-mpanel="clients">
+      <div class="omn-icon">👥</div>
+      <div class="omn-label">Klienci</div>
+    </button>
+    <button class="owner-mobile-nav-btn" onclick="ownerNavMobile('settings',this)" data-mpanel="settings">
+      <div class="omn-icon">⚙️</div>
+      <div class="omn-label">Więcej</div>
+    </button>
+    <button class="owner-mobile-nav-btn" onclick="doLogout()">
+      <div class="omn-icon">🚪</div>
+      <div class="omn-label">Wyloguj</div>
+    </button>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="owner-main">
+    <header class="owner-topbar">
+      <div>
+        <div class="topbar-title" id="owner-page-title">Strona glowna</div>
+        <div class="topbar-sub" id="owner-page-sub">Poniedzialek, 16 czerwca 2026</div>
+      </div>
+      <div class="topbar-actions" id="owner-topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openModal('modal-client')">Nowy klient</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-appt')">+ Nowa wizyta</button>
+      </div>
+    </header>
+
+    <div class="owner-content">
+
+      <!-- DASHBOARD -->
+      <div id="panel-dashboard" class="panel active">
+        <div class="stats-grid">
+          <div class="stat-card" onclick="ownerNav('calendar')">
+            <div class="stat-accent" style="background:var(--grad)"></div>
+            <div class="stat-icon" style="background:var(--blush)">💅</div>
+            <div class="stat-value" id="stat-today">0</div>
+            <div class="stat-label">Wizyty dzis</div>
+            <div class="stat-change change-up" id="stat-today-sub"></div>
+          </div>
+          <div class="stat-card" onclick="ownerNav('pending')">
+            <div class="stat-accent" style="background:linear-gradient(90deg,var(--am),#F4B57A)"></div>
+            <div class="stat-icon" style="background:var(--aml)">⏳</div>
+            <div class="stat-value" id="stat-pending">0</div>
+            <div class="stat-label">Do akceptacji</div>
+            <div class="stat-change change-warn" id="stat-pending-sub"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-accent" style="background:linear-gradient(90deg,var(--gr),#5DD9A4)"></div>
+            <div class="stat-icon" style="background:var(--grl)">💰</div>
+            <div class="stat-value" id="stat-revenue">0 zl</div>
+            <div class="stat-label">Przychod mies.</div>
+            <div class="stat-change change-up" id="stat-revenue-sub"></div>
+          </div>
+          <div class="stat-card" onclick="ownerNav('clients')">
+            <div class="stat-accent" style="background:linear-gradient(90deg,var(--pu),#B99AE4)"></div>
+            <div class="stat-icon" style="background:var(--pul)">👥</div>
+            <div class="stat-value" id="stat-clients">0</div>
+            <div class="stat-label">Klientow</div>
+            <div class="stat-change change-up" id="stat-clients-sub"></div>
+          </div>
+        </div>
+        <div class="alert-box alert-amber" id="dash-pending-alert" style="display:none">
+          <div>
+            <div class="alert-title" id="dash-pending-title"></div>
+            <div class="alert-sub" id="dash-pending-sub"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="ownerNav('pending')">Sprawdz</button>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="section-title" style="margin-bottom:10px">Dziś w salonie</div>
+            <div class="card" id="dash-today"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div>
+              <div class="section-title" style="margin-bottom:10px">Wiadomości</div>
+              <div class="card" id="dash-msgs"></div>
+            </div>
+            <div>
+              <div class="section-title" style="margin-bottom:10px">Szybkie akcje</div>
+              <div class="three-col" style="gap:8px">
+                <button class="btn btn-ghost" style="justify-content:center;padding:12px 8px;width:100%" onclick="openModal('modal-appt')">+ Wizyta</button>
+                <button class="btn btn-ghost" style="justify-content:center;padding:12px 8px;width:100%" onclick="openModal('modal-client')">+ Klient</button>
+                <button class="btn btn-ghost" style="justify-content:center;padding:12px 8px;width:100%" onclick="ownerNav('chat')">Czat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wykres tygodniowy -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-header"><div class="card-title">Wizyty w tym tygodniu</div></div>
+          <div style="padding:14px 16px">
+            <div id="dash-week-chart" style="display:flex;align-items:flex-end;gap:6px;height:60px"></div>
+          </div>
+        </div>
+
+        <!-- Ostatnie oceny -->
+        <div class="card" style="margin-top:14px" id="dash-ratings-card">
+          <div class="card-header">
+            <div class="card-title">⭐ Ostatnie oceny</div>
+            <div style="font-size:12px;color:var(--t2)" id="dash-avg-rating"></div>
+          </div>
+          <div id="dash-ratings"></div>
+        </div>
+      </div>
+
+      <!-- PENDING -->
+      <div id="panel-pending" class="panel">
+        <div style="background:var(--aml);border:1.5px solid rgba(232,146,74,.3);border-radius:10px;padding:12px 16px;font-size:13px;color:#92400E;font-weight:500;margin-bottom:16px">
+          Klienci wybraly terminy i czekaja na Twoja akceptacje. Masz 24h na odpowiedz.
+        </div>
+        <div id="pending-list"></div>
+        <div class="section-title" style="margin-top:20px;margin-bottom:10px">Rozpatrzone</div>
+        <div id="handled-list"></div>
+      </div>
+
+      <!-- CALENDAR -->
+      <div id="panel-calendar" class="panel">
+        <div class="week-nav" style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="week-btn" onclick="changeWeek(-1)">&#8249;</button>
+            <span style="font-size:13px;font-weight:600" id="week-label"></span>
+            <button class="week-btn" onclick="changeWeek(1)">&#8250;</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="openModal('modal-block')" style="font-size:12px">🚫 Zablokuj termin</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <!-- CHAT -->
+      <div id="panel-chat" class="panel" style="margin:-20px -24px;height:calc(100vh - 56px);overflow:hidden">
+        <div class="chat-layout">
+          <div class="chat-list">
+            <div class="chat-list-header">
+              <div class="chat-list-title">Wiadomosci</div>
+            </div>
+            <div class="chat-threads" id="chat-threads"></div>
+          </div>
+          <div class="chat-main" id="chat-main">
+            <div class="chat-empty">
+              <div style="font-size:40px">💬</div>
+              <div style="font-size:14px;font-weight:500">Wybierz rozmowe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENTS -->
+      <!-- EMPLOYEES -->
+      <div id="panel-employees" class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div>
+            <div style="font-size:14px;color:var(--t2)">Zarządzaj zespołem swojego salonu</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-employee')">+ Dodaj pracownika</button>
+        </div>
+        <div id="employees-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <div id="panel-clients" class="panel">
+        <div style="margin-bottom:14px;display:flex;gap:10px;align-items:center">
+          <div class="search-input-wrap" style="flex:1">
+            <span style="font-size:15px;color:var(--t3)">🔍</span>
+            <input id="client-search-input" placeholder="Szukaj klientki..." oninput="renderClients(this.value)" style="border:none;background:none;outline:none;font-size:14px;font-family:'Inter',sans-serif;color:var(--t);flex:1">
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="sendInviteSMS()" style="white-space:nowrap;font-size:12px">📱 Wyślij zaproszenie</button>
+        </div>
+        <div class="card" id="clients-list"></div>
+      </div>
+
+      <!-- LOYALTY -->
+      <div id="panel-loyalty" class="panel">
+        <div style="background:var(--grl);border:1px solid rgba(45,184,122,.2);border-radius:10px;padding:12px 16px;font-size:13px;color:#065F46;font-weight:500;margin-bottom:16px">
+          Co 10 wizyt klient dostaje <strong>20% znizki</strong> na kolejna wizyte
+        </div>
+        <div id="loyalty-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <!-- SMS -->
+      <div id="panel-sms" class="panel">
+        <div style="background:var(--aml);border:1px solid rgba(232,146,74,.2);border-radius:10px;padding:12px 16px;font-size:13px;color:#92400E;font-weight:500;margin-bottom:16px">
+          Automatyczne SMS-y wysylane 24h przed wizyta o godz. 10:00
+        </div>
+        <div class="section-title" style="margin-bottom:10px">Zaplanowane na jutro</div>
+        <div class="card" id="sms-tomorrow" style="margin-bottom:16px"></div>
+        <div class="section-title" style="margin-bottom:10px">Historia wysylanych</div>
+        <div class="card" id="sms-history"></div>
+      </div>
+
+      <!-- REVENUE -->
+      <div id="panel-revenue" class="panel">
+        <div class="stats-grid" style="margin-bottom:20px">
+          <div class="stat-card"><div class="stat-accent" style="background:var(--grad)"></div><div class="stat-icon" style="background:var(--blush)">💰</div><div class="stat-value" id="rev-month">0 zl</div><div class="stat-label" id="rev-month-label">Ten miesiąc</div><div class="stat-change change-up" id="rev-month-change"></div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:linear-gradient(90deg,var(--gr),#5DD9A4)"></div><div class="stat-icon" style="background:var(--grl)">📅</div><div class="stat-value" id="rev-year">0 zl</div><div class="stat-label">Rok 2026</div><div class="stat-change change-up" id="rev-year-change"></div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:linear-gradient(90deg,var(--am),#F4B57A)"></div><div class="stat-icon" style="background:var(--aml)">💅</div><div class="stat-value" id="rev-avg">0 zl</div><div class="stat-label">Srednia wizyta</div><div class="stat-change change-up" id="rev-avg-change"></div></div>
+          <div class="stat-card"><div class="stat-accent" style="background:linear-gradient(90deg,var(--pu),#B99AE4)"></div><div class="stat-icon" style="background:var(--pul)">⭐</div><div class="stat-value" id="rev-rating">-</div><div class="stat-label">Srednia ocena</div><div class="stat-change" style="background:var(--sand);color:var(--t2)" id="rev-rating-change">brak ocen</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Przychody miesiecznie</div></div>
+            <div style="padding:16px">
+              <div class="rev-bars" id="rev-chart"></div>
+              <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--bd);margin-top:6px">
+                <span style="font-size:12px;color:var(--t2)" id="rev-month-label2">Ten miesiąc</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="font-size:17px;font-weight:700" id="rev-current-amount">0 zl</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Top uslugi</div></div>
+            <div id="rev-top-services">
+              <div class="list-row"><div class="row-info" style="color:var(--t2)">Brak danych — dodaj wizyty</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="panel-settings" class="panel">
+        <div class="settings-layout">
+          <div class="settings-nav">
+            <div class="settings-nav-item active" onclick="showSettingsSection('s-profil', this)">👤 Profil</div>
+            <div class="settings-nav-item" onclick="showSettingsSection('s-salon', this)">💅 Salon</div>
+            <div class="settings-nav-item" onclick="showSettingsSection('s-wyglad', this)">🎨 Wyglad</div>
+            <div class="settings-nav-item" onclick="showSettingsSection('s-powiadomienia', this)">🔔 Powiadomienia</div>
+            <div class="settings-nav-item" onclick="showSettingsSection('s-plan', this)">💎 Subskrypcja</div>
+            <div class="settings-nav-item" onclick="showSettingsSection('s-bezp', this)">🔒 Bezpieczenstwo</div>
+            <div class="settings-nav-item" onclick="showSettingsSection('s-konto', this)">⚠️ Konto</div>
+          </div>
+          <div>
+            <!-- PROFIL -->
+            <div id="s-profil" class="settings-section active">
+              <div class="card">
+                <div class="card-header"><div><div class="card-title">Zdjecie i dane</div><div class="card-sub">Widoczne dla klientek przy rezerwacji</div></div></div>
+                <div style="display:flex;align-items:center;gap:16px;padding:16px;border-bottom:1px solid var(--bd)">
+                  <div style="width:68px;height:68px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:white;cursor:pointer;overflow:hidden;position:relative;flex-shrink:0;box-shadow:0 4px 14px rgba(232,88,122,.3)" onclick="document.getElementById('photo-file').click()" id="profile-photo">
+                    <span id="profile-initials">?</span>
+                    <img id="profile-img" src="" style="width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0">
+                    <div style="position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:18px;border-radius:50%" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0">📷</div>
+                  </div>
+                  <input type="file" id="photo-file" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
+                  <div>
+                    <div style="font-size:15px;font-weight:700;margin-bottom:4px" id="profile-display-name">-</div>
+                    <div style="font-size:12px;color:var(--t2);line-height:1.5">Kliknij aby zmienic · JPG, PNG · max 5MB</div>
+                    <div style="display:flex;gap:8px;margin-top:10px">
+                      <button class="btn btn-primary btn-sm" onclick="document.getElementById('photo-file').click()">Zmien zdjecie</button>
+
+[File truncated: 464 more lines available. Use 'offset' and 'limit' parameters to read more content.]
+                      <button class="btn btn-ghost btn-sm" onclick="removePhoto()">Usun</button>
+                    </div>
+                  </div>
+                </div>
+                <div style="padding:16px">
+                  <div class="field-row">
+                    <div class="field"><label for="profile-fn">Imie</label><input id="profile-fn" type="text" placeholder="Imie" oninput="updateProfileName()"></div>
+                    <div class="field"><label for="profile-ln">Nazwisko</label><input id="profile-ln" type="text" placeholder="Nazwisko" oninput="updateProfileName()"></div>
+                  </div>
+                  <div class="field-row">
+                    <div class="field"><label for="profile-email">Email</label><input id="profile-email" type="email" placeholder="twoj@email.pl"></div>
+                    <div class="field"><label for="profile-phone">Telefon</label><input id="profile-phone" type="tel" placeholder="+48 600 000 000"></div>
+                  </div>
+                  <div class="field"><label for="profile-bio">Bio</label><textarea id="profile-bio" placeholder="Napisz cos o sobie i swoim salonie..."></textarea></div>
+                  <div class="field-row">
+                    <div class="field"><label for="profile-ig">Instagram</label><input id="profile-ig" type="text" placeholder="@twoj_salon"></div>
+                    <div class="field"><label for="profile-fb">Facebook</label><input id="profile-fb" type="text" placeholder="NazwaSalonu"></div>
+                  </div>
+                </div>
+                <div style="padding:12px 16px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end">
+                  <button class="btn btn-primary btn-sm" onclick="saveProfile()">Zapisz zmiany</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- SALON -->
+            <div id="s-salon" class="settings-section">
+              <div class="card">
+                <div class="card-header"><div class="card-title">Informacje o salonie</div></div>
+                <div style="padding:16px">
+                  <div class="field"><label for="set-salon-name">Nazwa salonu</label><input type="text" value="" id="set-salon-name" placeholder="Nazwa Twojego salonu"></div>
+                  <div class="field"><label for="set-salon-addr">Adres</label><input type="text" value="" id="set-salon-addr" placeholder="Adres salonu"></div>
+                  <div class="field-row">
+                    <div class="field"><label for="set-salon-phone">Telefon</label><input type="tel" value="" id="set-salon-phone" placeholder="Numer telefonu"></div>
+                    <div class="field"><label for="set-salon-email">Email</label><input type="email" value="" id="set-salon-email" placeholder="Email salonu"></div>
+                  </div>
+                  <div class="field"><label for="set-salon-description">Opis</label><textarea id="set-salon-description" placeholder="Opisz swój salon"></textarea></div>
+                </div>
+                <div style="padding:12px 16px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end">
+                  <button class="btn btn-primary btn-sm" onclick="saveSalonSettings()">Zapisz</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">Rezerwacje i zadatki</div></div>
+                <div style="padding:4px 0">
+                  <div class="toggle-row">
+                    <div style="flex:1">
+                      <div class="toggle-label">Zadatek od nowych klientów</div>
+                      <div style="font-size:12px;color:var(--t2);margin-top:2px;max-width:400px">Nowi klienci (do 4 zrealizowanych wizyt) proszeni są o zadatek przy rezerwacji online. Po 4 wizytach automatycznie stają się zaufani i rezerwują bez zadatku.</div>
+                    </div>
+                    <label class="toggle"><input type="checkbox" id="setting-deposit-new" checked onchange="saveDepositSetting(this.checked)"><div class="toggle-track"></div></label>
+                  </div>
+                  <div class="toggle-row">
+                    <div style="flex:1">
+                      <div class="toggle-label">Blokuj czarną listę</div>
+                      <div style="font-size:12px;color:var(--t2);margin-top:2px;max-width:400px">Klienci z czarnej listy nie mogą rezerwować online (zawsze aktywne).</div>
+                    </div>
+                    <label class="toggle"><input type="checkbox" checked disabled><div class="toggle-track"></div></label>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">Godziny pracy</div></div>
+                <div class="toggle-row" data-working-day="mon"><div class="toggle-label">Poniedzialek</div><div style="display:flex;align-items:center;gap:10px"><input type="time" value="09:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><span style="color:var(--t3)">—</span><input type="time" value="18:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><label class="toggle"><input type="checkbox" checked onchange="this.closest('[data-working-day]').querySelectorAll('input[type=time]').forEach(field=>field.disabled=!this.checked)"><div class="toggle-track"></div></label></div></div>
+                <div class="toggle-row" data-working-day="tue"><div class="toggle-label">Wtorek</div><div style="display:flex;align-items:center;gap:10px"><input type="time" value="09:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><span style="color:var(--t3)">—</span><input type="time" value="18:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><label class="toggle"><input type="checkbox" checked onchange="this.closest('[data-working-day]').querySelectorAll('input[type=time]').forEach(field=>field.disabled=!this.checked)"><div class="toggle-track"></div></label></div></div>
+                <div class="toggle-row" data-working-day="wed"><div class="toggle-label">Sroda</div><div style="display:flex;align-items:center;gap:10px"><input type="time" value="09:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><span style="color:var(--t3)">—</span><input type="time" value="18:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><label class="toggle"><input type="checkbox" checked onchange="this.closest('[data-working-day]').querySelectorAll('input[type=time]').forEach(field=>field.disabled=!this.checked)"><div class="toggle-track"></div></label></div></div>
+                <div class="toggle-row" data-working-day="thu"><div class="toggle-label">Czwartek</div><div style="display:flex;align-items:center;gap:10px"><input type="time" value="09:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><span style="color:var(--t3)">—</span><input type="time" value="18:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><label class="toggle"><input type="checkbox" checked onchange="this.closest('[data-working-day]').querySelectorAll('input[type=time]').forEach(field=>field.disabled=!this.checked)"><div class="toggle-track"></div></label></div></div>
+                <div class="toggle-row" data-working-day="fri"><div class="toggle-label">Piatek</div><div style="display:flex;align-items:center;gap:10px"><input type="time" value="09:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><span style="color:var(--t3)">—</span><input type="time" value="18:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><label class="toggle"><input type="checkbox" checked onchange="this.closest('[data-working-day]').querySelectorAll('input[type=time]').forEach(field=>field.disabled=!this.checked)"><div class="toggle-track"></div></label></div></div>
+                <div class="toggle-row" data-working-day="sat"><div class="toggle-label">Sobota</div><div style="display:flex;align-items:center;gap:10px"><input type="time" value="10:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><span style="color:var(--t3)">—</span><input type="time" value="15:00" style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><label class="toggle"><input type="checkbox" checked onchange="this.closest('[data-working-day]').querySelectorAll('input[type=time]').forEach(field=>field.disabled=!this.checked)"><div class="toggle-track"></div></label></div></div>
+                <div class="toggle-row" data-working-day="sun"><div class="toggle-label">Niedziela</div><div style="display:flex;align-items:center;gap:10px"><input type="time" disabled style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><span style="color:var(--t3)">—</span><input type="time" disabled style="padding:6px 9px;border:1px solid var(--bd);border-radius:7px;font-size:12px;font-family:'Inter',sans-serif;color:var(--t);background:var(--sand);outline:none"><label class="toggle"><input type="checkbox" onchange="this.closest('[data-working-day]').querySelectorAll('input[type=time]').forEach(field=>field.disabled=!this.checked)"><div class="toggle-track"></div></label></div></div>
+                <div style="padding:12px 16px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end">
+                  <button class="btn btn-primary btn-sm" onclick="saveWorkingHours()">Zapisz</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- WYGLAD -->
+            <div id="s-wyglad" class="settings-section">
+              <div class="card">
+                <div class="card-header"><div class="card-title">Motyw aplikacji</div></div>
+                <div class="theme-grid">
+                  <div class="theme-option selected tp-light" onclick="setTheme('light', this)">
+                    <div class="theme-preview"><div class="theme-sidebar"></div><div class="theme-main"></div></div>
+                    <div class="theme-label">Jasny<div class="theme-check">✓</div></div>
+                  </div>
+                  <div class="theme-option tp-dark" onclick="setTheme('dark', this)">
+                    <div class="theme-preview"><div class="theme-sidebar"></div><div class="theme-main"></div></div>
+                    <div class="theme-label">Ciemny<div class="theme-check">✓</div></div>
+                  </div>
+                  <div class="theme-option tp-purple" onclick="setTheme('purple', this)">
+                    <div class="theme-preview"><div class="theme-sidebar"></div><div class="theme-main"></div></div>
+                    <div class="theme-label">Nocny<div class="theme-check">✓</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">Kolor akcentu</div></div>
+                <div class="color-grid">
+                  <div class="color-dot selected" style="background:linear-gradient(135deg,#522F1C,#8B6F5C)" onclick="setAccentColor(this,'#522F1C','#8B6F5C')"></div>
+                  <div class="color-dot" style="background:linear-gradient(135deg,#7C3AED,#4F46E5)" onclick="setAccentColor(this,'#7C3AED','#4F46E5')"></div>
+                  <div class="color-dot" style="background:linear-gradient(135deg,#EC4899,#BE185D)" onclick="setAccentColor(this,'#EC4899','#BE185D')"></div>
+                  <div class="color-dot" style="background:linear-gradient(135deg,#F59E0B,#D97706)" onclick="setAccentColor(this,'#F59E0B','#D97706')"></div>
+                  <div class="color-dot" style="background:linear-gradient(135deg,#10B981,#059669)" onclick="setAccentColor(this,'#10B981','#059669')"></div>
+                  <div class="color-dot" style="background:linear-gradient(135deg,#3B82F6,#6366F1)" onclick="setAccentColor(this,'#3B82F6','#6366F1')"></div>
+                </div>
+              </div>
+
+              <!-- BRANDING SALONU -->
+              <div class="card">
+                <div class="card-header"><div><div class="card-title">Branding salonu</div><div class="card-sub">Klientki zobaczą te kolory przy rezerwacji</div></div></div>
+                <div style="padding:16px;display:flex;flex-direction:column;gap:16px">
+                  <div class="field-row">
+                    <div class="field">
+                      <label>Kolor główny salonu</label>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <input type="color" id="brand-primary" value="#522F1C" onchange="updateBranding()" style="width:44px;height:36px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;padding:2px">
+                        <input type="text" id="brand-primary-hex" value="#522F1C" oninput="syncColorFromHex('brand-primary')" style="flex:1" placeholder="#522F1C">
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Kolor drugi</label>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <input type="color" id="brand-secondary" value="#8B6F5C" onchange="updateBranding()" style="width:44px;height:36px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;padding:2px">
+                        <input type="text" id="brand-secondary-hex" value="#8B6F5C" oninput="syncColorFromHex('brand-secondary')" style="flex:1" placeholder="#8B6F5C">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Podgląd przycisku rezerwacji</label>
+                    <div id="brand-preview" style="background:linear-gradient(135deg,#522F1C,#8B6F5C);color:white;border-radius:12px;padding:12px 20px;text-align:center;font-size:14px;font-weight:700;margin-top:6px">Zarezerwuj wizytę →</div>
+                  </div>
+                  <button class="btn btn-primary btn-sm" onclick="applyBranding()" style="align-self:flex-start">Zastosuj branding</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">Inne opcje</div></div>
+                <div class="toggle-row"><div><div class="toggle-label">Animacje i przejscia</div><div class="toggle-desc">Plynne animacje przy zmianie ekranow</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Kompaktowy widok</div><div class="toggle-desc">Mniej odstepow, wiecej tresci</div></div><label class="toggle"><input type="checkbox" onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Emoji w kalendarzu</div><div class="toggle-desc">Kolorowe ikony przy wizytach</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+              </div>
+            </div>
+
+            <!-- POWIADOMIENIA -->
+            <div id="s-powiadomienia" class="settings-section">
+              <div class="card">
+                <div class="card-header"><div class="card-title">Powiadomienia push</div></div>
+                <div class="toggle-row"><div><div class="toggle-label">Nowa rezerwacja</div><div class="toggle-desc">Gdy klient wysle prosbe online</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Odwolana wizyta</div><div class="toggle-desc">Gdy klient anuluje termin</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Nowa wiadomosc</div><div class="toggle-desc">Gdy klient napisze w czacie</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Przypomnienie o wizycie</div><div class="toggle-desc">1h przed kazda wizyta</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Raport dzienny</div><div class="toggle-desc">Podsumowanie dnia o 20:00</div></div><label class="toggle"><input type="checkbox" onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Nagroda lojalnosciowa</div><div class="toggle-desc">Gdy klient zdobedzie nagrode</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">Automatyczne SMS do klientek</div></div>
+                <div class="toggle-row"><div><div class="toggle-label">Przypomnienie 24h przed wizyta</div><div class="toggle-desc">Wysylane dzien wczesniej o 10:00</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Potwierdzenie akceptacji</div><div class="toggle-desc">Gdy zaakceptujesz rezerwacje</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Prosba o opinie</div><div class="toggle-desc">2h po zakonczeniu wizyty</div></div><label class="toggle"><input type="checkbox" onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">Tryb rezerwacji</div></div>
+                <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+
+                  <div onclick="setBookingMode('auto')" id="bm-auto" style="display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1.5px solid var(--rose);border-radius:10px;cursor:pointer;background:var(--blush)">
+                    <div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--rose);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">
+                      <div style="width:10px;height:10px;border-radius:50%;background:var(--rose)"></div>
+                    </div>
+                    <div>
+                      <div style="font-size:13px;font-weight:700;color:var(--t)">Automatyczna ✅</div>
+                      <div style="font-size:11px;color:var(--t2);margin-top:2px">Rezerwacje od klientow i AI zatwierdzaja sie same — zero klikania z Twojej strony</div>
+                    </div>
+                  </div>
+
+                  <div onclick="setBookingMode('manual')" id="bm-manual" style="display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1.5px solid var(--bd);border-radius:10px;cursor:pointer">
+                    <div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px"></div>
+                    <div>
+                      <div style="font-size:13px;font-weight:700;color:var(--t)">Reczna akceptacja 👍</div>
+                      <div style="font-size:11px;color:var(--t2);margin-top:2px">Kazda rezerwacja trafia do Ciebie do akceptacji — masz pelna kontrole nad kalendarzem</div>
+                    </div>
+                  </div>
+
+                  <div onclick="setBookingMode('hybrid')" id="bm-hybrid" style="display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1.5px solid var(--bd);border-radius:10px;cursor:pointer">
+                    <div style="width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px"></div>
+                    <div>
+                      <div style="font-size:13px;font-weight:700;color:var(--t)">Hybrydowa 🤖+👍</div>
+                      <div style="font-size:11px;color:var(--t2);margin-top:2px">AI zatwierdza automatycznie, a rezerwacje od klientow czekaja na Twoja akceptacje</div>
+                    </div>
+                  </div>
+
+                </div>
+                <div style="padding:10px 16px;border-top:1px solid var(--bd);font-size:11px;color:var(--t2)">
+                  Aktualny tryb: <strong id="bm-current-label" style="color:var(--rose)">Automatyczna</strong>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- PLAN -->
+            <div id="s-plan" class="settings-section">
+
+              <div style="margin-bottom:16px">
+                <div style="font-family:-apple-system,Inter,sans-serif;font-size:22px;font-weight:600;margin-bottom:4px">Twój plan</div>
+                <div style="font-size:13px;color:var(--t2)">Wybierz plan dopasowany do Twojego salonu. Anuluj kiedy chcesz.</div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+                <!-- BASIC -->
+                <div style="background:white;border:2px solid var(--bd);border-radius:18px;padding:22px;position:relative">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin-bottom:8px">Basic</div>
+                  <div style="font-family:-apple-system,Inter,sans-serif;font-size:38px;font-weight:600;letter-spacing:-1.5px;line-height:1">99 <span style="font-size:15px;font-weight:400;color:var(--t2)">zł / mies.</span></div>
+                  <div style="font-size:12px;color:var(--t2);margin:8px 0 18px">Wszystko, by ruszyć z rezerwacjami.</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#1E7A46;font-weight:700">✓</span>Wizyty bez limitu</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#1E7A46;font-weight:700">✓</span>Baza klientów</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#1E7A46;font-weight:700">✓</span>Rezerwacje online 24/7</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#1E7A46;font-weight:700">✓</span>Pracownicy i kalendarz</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#1E7A46;font-weight:700">✓</span>Program lojalnościowy</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#1E7A46;font-weight:700">✓</span>SMS-y wysyłane ręcznie</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px;opacity:.4"><span>✗</span>Automatyczne SMS-y</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px;opacity:.4"><span>✗</span>AI odpowiada automatycznie</div>
+                  </div>
+                  <button id="plan-btn-basic" style="width:100%;padding:11px;border:1.5px solid var(--bd);border-radius:100px;background:white;font-size:13px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif" onclick="selectPlan('basic')">Wybierz Basic</button>
+                </div>
+
+                <!-- PRO -->
+                <div style="background:linear-gradient(135deg,#522F1C,#8B6F5C);border:2px solid #522F1C;border-radius:18px;padding:22px;position:relative;color:white">
+                  <div style="position:absolute;top:14px;right:14px;background:#BC9373;color:#2E1D14;font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px">POPULARNY</div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.8;margin-bottom:8px">Pro</div>
+                  <div style="font-family:-apple-system,Inter,sans-serif;font-size:38px;font-weight:600;letter-spacing:-1.5px;line-height:1">149 <span style="font-size:15px;font-weight:400;opacity:.75">zł / mies.</span></div>
+                  <div style="font-size:12px;opacity:.8;margin:8px 0 18px">Dla salonów, które chcą rosnąć na autopilocie.</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px">
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#E3C6A8;font-weight:700">✓</span>Wszystko z Basic</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#E3C6A8;font-weight:700">✓</span>Automatyczne SMS-y 24h przed</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#E3C6A8;font-weight:700">✓</span>AI odpowiada klientkom 24/7</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#E3C6A8;font-weight:700">✓</span>AI umawia wizyty</div>
+                    <div style="font-size:12.5px;display:flex;gap:8px"><span style="color:#E3C6A8;font-weight:700">✓</span>Priorytetowe wsparcie</div>
+                  </div>
+                  <button id="plan-btn-pro" style="width:100%;padding:11px;border:none;border-radius:100px;background:white;color:#522F1C;font-size:13px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif" onclick="selectPlan('pro')">Wybierz Pro</button>
+                </div>
+
+              </div>
+
+              <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--t2)">🔒 Bezpieczna płatność · 14 dni za darmo · Bez umów</div>
+
+              <!-- Historia płatności -->
+              <div class="card" style="margin-top:16px">
+                <div class="card-header"><div class="card-title">Historia płatności</div></div>
+                <div class="list-row"><div class="row-info" style="color:var(--t2)">Brak transakcji — pojawią się po pierwszej płatności</div></div>
+              </div>
+
+            </div>
+            <div id="s-bezp" class="settings-section">
+              <div class="card">
+                <div class="card-header"><div class="card-title">Zmien haslo</div></div>
+                <div style="padding:16px">
+                  <div class="field"><label>Obecne haslo</label><input type="password" placeholder="••••••••"></div>
+                  <div class="field"><label>Nowe haslo</label><input type="password" placeholder="min. 8 znakow"></div>
+                  <div class="field"><label>Powtorz nowe haslo</label><input type="password" placeholder="••••••••"></div>
+                </div>
+                <div style="padding:12px 16px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end">
+                  <button class="btn btn-primary btn-sm" onclick="toast('Zmiana hasła w aplikacji nie jest jeszcze dostępna. Skorzystaj z odzyskiwania hasła na ekranie logowania.')">Zmien haslo</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title">Bezpieczenstwo konta</div></div>
+                <div class="toggle-row"><div><div class="toggle-label">Weryfikacja dwuetapowa (2FA)</div><div class="toggle-desc">Dodatkowy kod SMS przy logowaniu</div></div><label class="toggle"><input type="checkbox" onchange="this.checked=!this.checked;toast('Weryfikacja dwuetapowa nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Powiadomienie o logowaniu</div><div class="toggle-desc">Email gdy ktos zaloguje sie na konto</div></div><label class="toggle"><input type="checkbox" checked onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Automatyczne wylogowanie</div><div class="toggle-desc">Po 30 minutach bezczynnosci</div></div><label class="toggle"><input type="checkbox" onchange="this.checked=!this.checked;toast('Ta opcja nie jest jeszcze dostępna.')"><div class="toggle-track"></div></label></div>
+              </div>
+            </div>
+
+            <!-- KONTO -->
+            <div id="s-konto" class="settings-section">
+              <div class="card">
+                <div class="card-header"><div class="card-title">Eksport danych (RODO)</div></div>
+                <div class="list-row" style="justify-content:space-between"><div><div class="row-name">Eksportuj klienci i wizyty</div><div class="row-sub">Plik CSV z cala baza danych</div></div><button class="btn btn-ghost btn-sm" onclick="toast('Eksport wyslany na email!')">Eksportuj CSV</button></div>
+                <div class="list-row" style="justify-content:space-between"><div><div class="row-name">Eksportuj wiadomosci</div><div class="row-sub">Historia czatu z klientmi</div></div><button class="btn btn-ghost btn-sm" onclick="toast('Eksport wyslany na email!')">Eksportuj</button></div>
+              </div>
+              <div class="card" style="border-color:var(--rel)">
+                <div class="card-header" style="border-color:var(--rel)"><div><div class="card-title" style="color:var(--re)">Strefa niebezpieczna</div><div class="card-sub">Tych dzialan nie mozna cofnac</div></div></div>
+                <div class="list-row" style="justify-content:space-between"><div><div class="row-name">Usun wszystkie dane</div><div class="row-sub">Nieodwracalne</div></div><button class="btn btn-danger btn-sm" onclick="toast('Usuwanie danych nie jest jeszcze dostępne. Dane nie zostały usunięte.')">Usun dane</button></div>
+                <div class="list-row" style="justify-content:space-between"><div><div class="row-name">Usun konto</div><div class="row-sub">Trwale usuwa konto i dane</div></div><button class="btn btn-danger btn-sm" onclick="toast('Usuwanie konta nie jest jeszcze dostępne. Konto nie zostało usunięte.')">Usun konto</button></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</div><!-- end #s-owner -->
+
+
+<!-- ═══ CLIENT APP ═══ -->
+<div id="s-client" class="screen" style="background:#F5EFE8;flex-direction:column;overflow:hidden">
+
+  <!-- TOP NAV -->
+  <div class="modern-client-header" style="background:white;border-bottom:1px solid var(--bd);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:56px;flex-shrink:0;position:sticky;top:0;z-index:50">
+    <span class="client-context-title">Dla Ciebie<span class="context-dot"></span></span>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div id="client-topbar-user" style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="clientTab('profile')">
+        <div class="av" id="client-av" style="width:32px;height:32px;font-size:11px;flex-shrink:0">?</div>
+        <span id="client-name-top" style="font-size:13px;font-weight:600;color:var(--t);display:none">Cześć!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div id="client-content" style="flex:1;overflow-y:auto;padding-bottom:70px">
+    <!-- wypełniane przez clientTab() -->
+  </div>
+
+  <!-- NAWIGACJA: sidebar na desktopie / dolny pasek na telefonie -->
+  <div class="client-navbar">
+    <div class="client-navbar-logo">
+      <svg width="28" height="28" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 10c8 0 13 4 13 12 0 5-3 9-8 10" stroke="#522F1C" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M9 30c0-7 5-11 12-11-1 8-6 12-12 11z" fill="#BC9373"/>
+        <rect x="24" y="20" width="16" height="16" rx="3" fill="#522F1C"/>
+        <path d="M28 18v4M36 18v4" stroke="#522F1C" stroke-width="2.6" stroke-linecap="round"/>
+        <rect x="27" y="26" width="3" height="3" rx="1" fill="#F5EFE8"/><rect x="32" y="26" width="3" height="3" rx="1" fill="#F5EFE8"/>
+        <rect x="27" y="31" width="3" height="3" rx="1" fill="#F5EFE8"/><rect x="32" y="31" width="3" height="3" rx="1" fill="#F5EFE8"/>
+      </svg>
+    </div>
+    <button onclick="clientTab('discover')" id="ctab-discover" class="client-bottom-btn active">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <div class="cn-lbl">Odkryj</div>
+    </button>
+    <button onclick="clientTab('visits')" id="ctab-visits" class="client-bottom-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <div class="cn-lbl">Wizyty</div>
+    </button>
+    <button onclick="clientTab('chat')" id="ctab-chat" class="client-bottom-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <div class="cn-lbl">Czat</div>
+    </button>
+    <button onclick="clientTab('profile')" id="ctab-profile" class="client-bottom-btn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <div class="cn-lbl">Profil</div>
+    </button>
+  </div>
+
+
+</div>
+
+<!-- ═══ MODALE (odbudowane) ═══ -->
+
+<!-- Nowa wizyta -->
+<div class="modal-bg" id="modal-appt">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nowa wizyta</div>
+      <div class="modal-close" onclick="closeModal('modal-appt')">&times;</div>
+    </div>
+    <div class="field">
+      <label for="appt-client">Klientka</label>
+      <select id="appt-client"><option value="">Wybierz klientke...</option></select>
+    </div>
+    <div class="field">
+      <label for="appt-employee">Pracownik</label>
+      <select id="appt-employee"></select>
+    </div>
+    <div class="field">
+      <label for="appt-service">Usługa</label>
+      <select id="appt-service"></select>
+    </div>
+    <div class="field">
+      <label for="appt-date">Data</label>
+      <input type="date" id="appt-date">
+    </div>
+    <div class="field">
+      <label for="appt-time">Godzina</label>
+      <input type="time" id="appt-time">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-appt')">Anuluj</button>
+      <button class="btn btn-primary" onclick="saveAppointment()">Zapisz wizytę</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nowy klient -->
+<div class="modal-bg" id="modal-client">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nowy klient</div>
+      <div class="modal-close" onclick="closeModal('modal-client')">&times;</div>
+    </div>
+    <div class="field">
+      <label for="client-fn">Imię *</label>
+      <input type="text" id="client-fn" placeholder="Anna">
+    </div>
+    <div class="field">
+      <label for="client-ln">Nazwisko</label>
+      <input type="text" id="client-ln" placeholder="Kowalska">
+    </div>
+    <div class="field">
+      <label for="client-phone">Telefon *</label>
+      <input type="tel" id="client-phone" placeholder="+48 600 000 000">
+    </div>
+    <div class="field">
+      <label for="client-email">Email</label>
+      <input type="email" id="client-email" placeholder="anna@email.pl">
+    </div>
+    <div class="field">
+      <label for="client-note">Notatka</label>
+      <input type="text" id="client-note" placeholder="np. ulubiony kolor, alergie">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-client')">Anuluj</button>
+      <button class="btn btn-primary" onclick="saveClient()">Dodaj klienta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edycja klienta -->
+<div class="modal-bg" id="modal-edit-client">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edytuj klienta</div>
+      <div class="modal-close" onclick="closeModal('modal-edit-client')">&times;</div>
+    </div>
+    <input type="hidden" id="edit-client-id">
+    <div class="field">
+      <label for="edit-client-fn">Imię *</label>
+      <input type="text" id="edit-client-fn">
+    </div>
+    <div class="field">
+      <label for="edit-client-ln">Nazwisko</label>
+      <input type="text" id="edit-client-ln">
+    </div>
+    <div class="field">
+      <label for="edit-client-phone">Telefon *</label>
+      <input type="tel" id="edit-client-phone">
+    </div>
+    <div class="field">
+      <label for="edit-client-email">Email</label>
+      <input type="email" id="edit-client-email">
+    </div>
+    <div class="field">
+      <label for="edit-client-note">Notatka</label>
+      <input type="text" id="edit-client-note">
+    </div>
+    <div class="field">
+      <label for="edit-client-visits">Liczba wizyt</label>
+      <input type="number" id="edit-client-visits" min="0">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-client')">Anuluj</button>
+      <button class="btn btn-primary" onclick="saveEditClient()">Zapisz zmiany</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<!-- TERMIFY_PUBLIC_CONFIG -->
+<script src="termify-core.js"></script>
+<script src="termify-app.js"></script>
+</body>
+</html>

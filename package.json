@@ -1,0 +1,15 @@
+{
+  "name": "termify-shared",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shared web resources for termify.com.pl and the iOS app",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test Tests/*.test.cjs",
+    "build:web": "node scripts/build-web.mjs",
+    "package:web": "node scripts/build-web.mjs && python3 scripts/package-web.py",
+    "preview:web": "node scripts/preview-web.mjs",
+    "audit:live": "python3 scripts/audit-live.py",
+    "check": "npm test && npm run build:web"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "colors": [{
+    "color": {"color-space": "srgb", "components": {"red": "0.321569", "green": "0.184314", "blue": "0.109804", "alpha": "1.000"}},
+    "idiom": "universal"
+  }],
+  "info": {"author": "xcode", "version": 1}
+}

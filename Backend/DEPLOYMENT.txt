@@ -1,0 +1,33 @@
+Rezerwacje u pracownika — wdrożenie
+
+1. Najpierw uruchom 20261208_staff_booking.sql w SQL Editor właściwego projektu
+   Supabase. Skrypt jest transakcyjny. Nie został uruchomiony na produkcji przez
+   asystenta. Nie publikuj aplikacji przed wdrożeniem migracji.
+2. Sprawdź zgodność istniejącego schematu: UUID jako id/salon_id; services.duration
+   jako liczba minut lub tekst np. "60 min"; status jako text; clients.name;
+   salons.owner_email zgodny z e-mailem właściciela w Supabase Auth;
+   employees.services jako tablica UUID-ów usług lub ich nazw; working_hours.day
+   jako mon, tue, wed, thu, fri, sat, sun. Przy innym schemacie dostosuj migrację.
+3. Zweryfikuj RLS: właściciel może czytać/aktualizować wyłącznie swój salon,
+   pending_bookings, clients i appointments. accept_staff_booking działa z
+   uprawnieniami zalogowanego użytkownika i polega na istniejących regułach RLS.
+   Nie dodawaj publicznego odczytu klientów ani całego kalendarza.
+4. Dodaj rzeczywistych pracowników w panelu salonu. Pusta lista usług pracownika
+   oznacza wszystkie usługi; listę konkretnych usług można ustawić w panelu.
+   Właściciel z lokalnego rekordu zastępczego musi być zapisany w employees.
+5. Ustaw godziny otwarcia. W tej wersji zespół pracuje w godzinach salonu,
+   w strefie Europe/Warsaw. Indywidualne zmiany, urlopy i przerwy nie są jeszcze
+   osobnym grafikiem. Brak godzin lub błędny czas usługi nie daje terminów.
+6. Terminy są co 15 minut, uwzględniają pełny czas usługi i koniec pracy.
+   Wizyty bez pracownika blokują cały salon. Dla starych zapisów bez długości
+   i bez pasującej usługi przyjmowane jest 60 minut: uzupełnij ich czas przed
+   uruchomieniem. Oczekujące prośby i zadatki blokują termin do odrzucenia.
+7. Sprawdź na kontach testowych: konkretny pracownik, dowolny, różne usługi,
+   równoczesne rezerwacje, odrzucenie, akceptacja i brak dostępu obcego salonu.
+   Akceptacja nowej rezerwacji zapisuje pracownika oraz wizytę w jednej transakcji.
+   Automatyczny SMS dla tej nowej ścieżki wymaga osobnego podłączenia po stronie
+   serwera; aplikacja nie deklaruje wysłania SMS-a.
+
+Publiczne RPC zwracają tylko imię pracownika i wolne terminy. Tworzenie nowej
+rezerwacji wymaga zalogowania, status pozostaje oczekujący. Stary formularz
+rezerwacji z linka nie jest migrowany do nowej ścieżki w tym zadaniu.

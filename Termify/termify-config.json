@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "siteOrigin": "https://termify.com.pl",
+  "supabaseURL": "https://omqvmwltkymtkzrtwovy.supabase.co",
+  "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tcXZtd2x0a3ltdGt6cnR3b3Z5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyMDk4MzgsImV4cCI6MjA5Nzc4NTgzOH0.0u82Wu5jmQM8FLiXj1X3vUdpONDCdc537z5NvPxSOWk",
+  "requiredMigrations": [
+    "20261208_staff_booking"
+  ]
+}

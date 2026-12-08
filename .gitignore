@@ -1,0 +1,15 @@
+.DS_Store
+dist/
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.xcuserstate
+xcuserdata/
+DerivedData/
+*.xcarchive
+*.ipa
+*.p12
+*.mobileprovision
+.swiftpm/

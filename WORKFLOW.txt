@@ -1,0 +1,69 @@
+TERMIFY — jedna wersja kodu dla strony i iOS
+
+Źródło kodu
+  Termify/app.html, termify.css, termify-core.js, termify-app.js
+    Wspólny interfejs i logika klienta/salonu. Edytuj tylko te pliki.
+  Termify/termify-config.json
+    Wspólny adres strony i publiczna konfiguracja Supabase. Czyta ją zarówno
+    kontener iOS, jak i generator paczki WWW. Klucz anon jest publiczny;
+    service_role, hasła hostingu oraz klucze SMS/AI nie mogą się tu znaleźć.
+  Termify/*.swift
+    Tylko kontener i integracje Apple. Xcode pakuje te same zasoby co strona.
+  Termify/index.html, blog.html, prywatnosc.html, regulamin.html
+    Publiczne strony. Regulamin pobrano z działającej strony bez zmian treści.
+  Backend/
+    Wersjonowane migracje i instrukcje. PHP działający na hostingu nie został
+    jeszcze zaimportowany: potrzebna jest aktualna kopia źródeł bez sekretów.
+
+Codzienna praca (Node.js 20+; bez zewnętrznych bibliotek npm)
+  npm test              testy logiki i wspólnego procesu budowania
+  npm run build:web     generuje dist/web z tych samych plików co iOS
+  npm run package:web   dodatkowo tworzy dist/termify-web-WERSJA.zip
+  npm run preview:web   podgląd http://127.0.0.1:4173/app.html
+  npm run audit:live    porównuje publiczne pliki strony i sprawdza odczyt RPC
+  Xcode → Build/Run     buduje aplikację z lokalnych wspólnych plików
+
+Po zmianie źródeł ponownie uruchom build:web i odśwież podgląd w przeglądarce.
+
+Podgląd WWW ma produkcyjną konfigurację Supabase. Nie jest odizolowaną bazą
+testową. Nie przekazuje żądań PHP do produkcji, więc pełna rezerwacja/SMS/AI
+wymaga hostingu testowego i jego osobnej konfiguracji. Nie umieszczaj sekretów
+w plikach publicznych ani w repozytorium.
+
+Paczka WWW
+  dist/web/app.html i assets/ zawierają panel aplikacji.
+  Nazwy CSS i JS zawierają hash treści. Nowy HTML odwołuje się do właściwej
+  wersji zasobów, bez konfliktu ze starym cache przeglądarki.
+  termify-release.json zapisuje wersję, hashe źródeł, plików i migracji.
+  dist/web nie jest źródłem kodu: nie edytuj go ręcznie ani nie kopiuj go do iOS.
+  Paczka nie zawiera Swift, PHP, SQL, testów, plików Xcode ani prywatnych danych.
+
+Wdrożenie przez FTP/panel hostingu
+  1. Porównaj stronę przez audit:live. Zachowaj kopię obecnych plików hostingu.
+  2. Dopasuj i sprawdź migrację na bazie testowej (Backend/DEPLOYMENT.txt).
+     Aktualny panel wymaga 20261208_staff_booking. Publiczny serwer nie miał
+     booking_staff podczas audytu 8 grudnia 2026. Nie wgrywaj nowego app.html
+     przed uruchomieniem i sprawdzeniem migracji oraz uprawnień RLS.
+  3. Uruchom testy i build:web. Wgraj najpierw assets/, potem app.html,
+     na końcu termify-release.json. Nie usuwaj wcześniejszych assets/ podczas
+     publikacji: otwarte karty mogą nadal ich potrzebować.
+  4. Pozostałe pliki HTML w paczce aktualizuj tylko jeśli zmieniła się ich treść.
+     Nie zastępuj katalogu całego hostingu paczką. Zachowaj ai.php, sms.php,
+     cron.php, konfigurację serwera i pozostałe istniejące pliki.
+  5. Sprawdź login, link salonu, rezerwację na testowym koncie, akceptację przez
+     salon i konflikt terminu między WWW i iOS. Dopiero potem wydaj aplikację
+     z tej samej wersji repozytorium. Rollback WWW: przywróć poprzedni app.html
+     i manifest (pozostaw poprzednie assety). Nie cofaj bazy przez usuwanie danych.
+
+Wspólna baza nie oznacza wspólnej sesji logowania: Safari i aplikacja mają
+oddzielne magazyny sesji. Użytkownik może używać tego samego konta w obu.
+Zdjęcie profilowe pozostaje lokalne na urządzeniu — wspólne zdjęcia wymagają
+Supabase Storage. Push, indywidualne grafiki i starsze nieaktywne widoki nie
+stają się gotowe automatycznie przez samo połączenie kodu.
+
+Repozytorium
+  Jest przygotowane lokalnie. Podłącz własne zdalne repozytorium, aby współdzielić
+  pracę z innymi. Nie skonfigurowano automatycznej publikacji ani dostępu FTP.
+  dist/ zawiera wyłącznie wyniki budowania i publiczne kopie do porównania;
+  jest wykluczony z Git. Wspólny kod można później publikować z CI, używając
+  tych samych poleceń, bez drugiej kopii interfejsu.

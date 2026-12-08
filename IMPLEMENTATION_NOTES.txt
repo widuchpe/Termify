@@ -1,0 +1,69 @@
+AKTUALIZACJA: wspólne budowanie WWW/iOS opisuje WORKFLOW.txt. Konfiguracja
+publiczna jest w Termify/termify-config.json; migracja pracowników jest
+przygotowana w Backend/, ale pozostaje niewdrożona. Poniższe notatki opisują
+wcześniejszy etap refaktoryzacji; liczba testów i część ograniczeń są historyczne.
+
+TERMIFY — zakres refaktoryzacji, 8 grudnia 2026
+
+Punkt odniesienia
+Publiczne funkcje systemu rezerwacji Booksy (kalendarz i rezerwacje online):
+https://biz.booksy.com/pl-pl/funkcje/kalendarz
+https://biz.booksy.com/pl-pl/funkcje/rezerwacje-online
+To punkt odniesienia produktowego, a nie deklaracja zgodności z wewnętrznymi standardami Booksy.
+
+Struktura
+Termify/ContentView.swift — interfejs kontenera i polityka prywatności.
+Termify/TermifyWebView.swift — integracja WebKit, nawigacja, komunikaty.
+Termify/TermifyDocument.swift — składanie lokalnych zasobów pod originem HTTPS.
+Termify/app.html — struktura ekranów.
+Termify/termify.css — style i reguły interakcji mobilnych.
+Termify/termify-core.js — reguły dat, telefonów, walidacji, timeoutów i pojedynczego wysłania.
+Termify/termify-app.js — istniejące funkcje biznesowe, sesja, formularze i API.
+Tests/termify-core.test.cjs — testy regresji JS; nie są częścią pakietu aplikacji.
+
+Wdrożone
+- Daty kalendarzowe korzystają z lokalnego dnia zamiast obcinania daty UTC.
+- Walidacja telefonu i terminu, ochrona przed równoległym wysłaniem tej samej akcji.
+- Timeout połączenia, bez automatycznych ponowień niepewnych zapisów.
+- Błędy odczytu API nie są zamieniane na puste wyniki.
+- Odnawianie tokenu i czyszczenie stanu konta podczas wylogowania.
+- Rejestracja bez sesji kieruje do potwierdzenia emaila, nie do panelu zalogowanego.
+- Edycja klienta, tworzenie/aktywacja pracownika, dane salonu i godziny pracy zapisują do API.
+- Wiadomość salonu zostaje w formularzu po błędzie wysyłki.
+- Oferta klienta jest pobierana dla wybranego salonu; usunięto domyślne oceny 5.0 i deklarację otwarcia.
+- Rezerwacja klienta jest prośbą do salonu, nie samodzielnym potwierdzeniem dostępności.
+- Niedziałające przełączniki i operacje nie pokazują fałszywego sukcesu.
+- Powiązane etykiety, focus klawiatury, role przycisków, aria-live, ograniczenie animacji i pola dotykowe.
+To nie jest pełna certyfikacja dostępności.
+
+Weryfikacja
+TZ=Europe/Warsaw node --test Tests/termify-core.test.cjs
+11 testów: daty przy północy, telefon, walidacja terminów, pojedynczy zapis, timeout,
+escaping, zapis klienta przy sukcesie/błędzie, zasoby, czyszczenie konta,
+przerwanie rezerwacji przy błędzie pobrania zasad.
+BuildProject: kompilacja iPhone zakończona bez błędów.
+Symulator iPhone 17/iOS 27.2: login, walidacja pustego formularza, role,
+formularz rejestracji, przewijanie i polityka prywatności.
+Zapisy na rzeczywistym backendzie nie były wykonywane.
+
+Pozostałe wymagania przed wydaniem produkcyjnym
+1. W projekcie brak schematu Supabase, polityk RLS, migracji i wersjonowanego backendu.
+   Zweryfikować izolację salonów, role i wszystkie użyte kolumny na środowisku testowym.
+2. Przenieść potwierdzanie wizyty do transakcji serwerowej: godziny pracy, długość usługi,
+   pracownik, blokady, strefa czasowa salonu, zadatek, klucz idempotencji i konflikt terminów.
+   Obecne proponowane godziny nie są serwerowo obliczoną dostępnością.
+3. Audyt HTML tworzonych przez innerHTML i inline handlers jest nadal potrzebny.
+   Zastąpić interpolacje danymi textContent/bezpiecznymi rendererami.
+   Tokeny pozostają w istniejącym localStorage WebKit; przenieść trwałą sesję do Keychain
+   lub odpowiednio zaprojektowanej sesji serwerowej po usunięciu ryzyk XSS.
+4. PHP z poprzednich załączników ma klucze i uprzywilejowany dostęp; nie jest częścią pakietu.
+   Wymienić ujawnione sekrety, przenieść je do konfiguracji serwera, uwierzytelnić endpointy,
+   dodać limity, kontrolę uprawnień, walidację i idempotencję SMS/AI/cron.
+   Kod PHP i konfiguracja serwera nie zostały wdrożone ani zmienione w tej refaktoryzacji.
+5. Usuwanie konta, MFA, powiadomienia i część preferencji nadal nie mają pełnej implementacji.
+   Żądanie odzyskania hasła używa API; link odzyskiwania i ekran nowego hasła wymagają
+   skonfigurowania i sprawdzenia. Provisioning salonu po potwierdzeniu emaila wymaga backendu.
+6. Zapis godzin pracy jest sekwencyjny; nie jest transakcją. Onboarding również wymaga
+   operacji atomowej/idempotentnej. Blokady kalendarza i część profilu są nadal lokalne.
+7. Zweryfikować aktualność polityki prywatności, płatności, usuwanie konta oraz zachowanie
+   po utracie sieci na prawdziwym koncie testowym przed publikacją.

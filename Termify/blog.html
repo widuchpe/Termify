@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — Termify</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#522F1C;--dark:#F5EFE8;--mid:#EDE3D6;--t:#2E1D14;--t2:rgba(46,29,20,.62);--bd:rgba(46,29,20,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--t);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(245,239,232,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-text{font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--t)}
+.nav-logo-text span{color:#BC9373}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{color:var(--t2);text-decoration:none;font-size:14px;font-weight:500;transition:color .15s}
+.nav-links a:hover{color:var(--t)}
+.nav-cta{background:var(--rose);color:white;border:none;border-radius:10px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:none;transition:opacity .15s}
+.nav-cta:hover{opacity:.85}
+.blog-head{padding:150px 24px 40px;text-align:center;max-width:760px;margin:0 auto}
+.blog-head .pill{background:rgba(82,47,28,.1);border:1px solid rgba(82,47,28,.25);color:var(--rose);font-size:12px;font-weight:700;padding:6px 16px;border-radius:20px;display:inline-block;margin-bottom:24px;letter-spacing:.05em}
+.blog-head h1{font-size:44px;font-weight:800;letter-spacing:-1.5px;margin-bottom:14px}
+.blog-head p{font-size:18px;color:var(--t2);max-width:520px;margin:0 auto}
+.blog-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px 100px;text-align:center}
+.blog-empty-icon{font-size:56px;margin-bottom:18px}
+.blog-empty h2{font-size:22px;font-weight:700;margin-bottom:8px}
+.blog-empty p{font-size:15px;color:var(--t2);max-width:420px}
+footer{border-top:1px solid var(--bd);padding:32px 40px;text-align:center;font-size:13px;color:var(--t2)}
+footer a{color:var(--rose);text-decoration:none;font-weight:600}
+@media(max-width:640px){nav{padding:12px 20px}.nav-links{display:none}.blog-head h1{font-size:32px}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><span class="nav-logo-text">Term<span>ify</span></span></a>
+  <div class="nav-links">
+    <a href="index.html#features">Funkcje</a>
+    <a href="index.html#how">Jak działa</a>
+    <a href="index.html#pricing">Cennik</a>
+    <a href="index.html#faq">FAQ</a>
+    <a href="blog.html">Blog</a>
+  </div>
+  <a href="app.html" class="nav-cta">Zaloguj się →</a>
+</nav>
+
+<div class="blog-head">
+  <div class="pill">BLOG TERMIFY</div>
+  <h1>Wiedza dla Twojego salonu</h1>
+  <p>Porady, trendy i wskazówki jak prowadzić salon beauty nowocześnie i bez stresu.</p>
+</div>
+
+<div class="blog-empty">
+  <div class="blog-empty-icon">✍️</div>
+  <h2>Już wkrótce pierwsze wpisy</h2>
+  <p>Pracujemy nad artykułami, które pomogą Ci rozwijać salon. Zajrzyj tu niedługo.</p>
+</div>
+
+<footer>
+  © 2026 Termify · <a href="index.html">Strona główna</a> · <a href="regulamin.html">Regulamin</a> · <a href="prywatnosc.html">Prywatność</a>
+</footer>
+</body>
+</html>
